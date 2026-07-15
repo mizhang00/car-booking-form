@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Booking Form</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 60px;
+  }
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 16px 0 6px;
+  }
+  label:first-of-type { margin-top: 0; }
+  input[type="text"], input[type="tel"], input[type="number"], select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .checkbox-item input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .checkbox-item span { font-size: 14px; }
+  .day-group-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 14px 0 6px;
+  }
+  .day-group-label:first-of-type { margin-top: 4px; }
+  button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 24px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:active { background: var(--primary-dark); }
+  .btn-secondary {
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    margin-top: 10px;
+  }
+  .btn-danger {
+    background: #dc2626;
+    color: #fff;
+  }
+  .btn-danger:active { background: #b91c1c; }
+  .btn-link-danger {
+    background: none;
+    color: #dc2626;
+    text-decoration: underline;
+    font-weight: 500;
+    margin-top: 14px;
+  }
+  .btn-primary:disabled {
+    background: #93b4f8;
+    cursor: not-allowed;
+  }
+  .error {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+  .review-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .review-row:last-child { border-bottom: none; }
+  .review-label { color: var(--muted); flex-shrink: 0; }
+  .review-value { text-align: right; font-weight: 600; }
+  .booking-table-label {
+    color: var(--muted);
+    font-size: 14px;
+    padding-top: 10px;
+  }
+  .booking-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .booking-table th, .booking-table td {
+    text-align: center;
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .booking-table th:first-child, .booking-table td:first-child {
+    text-align: left;
+  }
+  .booking-table th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+  .booking-table .checkmark { color: #16a34a; font-weight: 700; }
+  .booking-table .dash { color: #d1d5db; }
+  .results-scroll {
+    overflow-x: auto;
+    margin-top: 10px;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .results-table {
+    border-collapse: collapse;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .results-table th, .results-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .results-table th {
+    background: #f4f6fb;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+  .results-table td:first-child, .results-table th:first-child {
+    text-align: left;
+  }
+  .results-table .val-true { color: #16a34a; font-weight: 700; }
+  .results-table .val-false { color: #d1d5db; }
+  .hidden { display: none; }
+  .success-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 16px;
+  }
+  .family-id {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.02em;
+    margin: 8px 0 4px;
+  }
+  .center-text { text-align: center; }
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ffffff66;
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: -3px;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Car Booking Form</h1>
+  <div class="subtitle">Please fill in your family's information</div>
+
+  <!-- STEP 0: MODE SELECT -->
+  <div class="card" id="modeStep">
+    <div class="hint" style="margin-bottom:14px;">Is this your first time filling in this form, or are you updating a submission you already made?</div>
+    <button class="btn-primary" onclick="startNew()">New Submission</button>
+    <button class="btn-secondary" onclick="startEdit()">Edit a Previous Submission</button>
+    <button class="btn-secondary" onclick="viewResults()">View All Results</button>
+  </div>
+
+  <!-- STEP 0b: LOOKUP FOR EDIT -->
+  <div class="card hidden" id="lookupStep">
+    <h2 style="font-size:16px;margin-top:0;">Find Your Submission</h2>
+    <label for="lookupFamilyId">Family ID</label>
+    <input type="text" id="lookupFamilyId" placeholder="e.g. F001">
+
+    <label for="lookupWhatsapp">WhatsApp Number</label>
+    <input type="text" id="lookupWhatsapp" placeholder="The number you used before">
+
+    <div class="error" id="lookupError">We couldn't find a matching submission. Please check your Family ID and WhatsApp number.</div>
+    <button class="btn-primary" id="lookupBtn" onclick="lookupSubmission()">Find My Submission</button>
+    <button class="btn-secondary" onclick="showStep('modeStep')">Back</button>
+  </div>
+
+  <!-- VIEW ALL RESULTS -->
+  <div class="card hidden" id="resultsStep">
+    <h2 style="font-size:16px;margin-top:0;">All Submissions</h2>
+    <div class="hint">Parent names and WhatsApp numbers are hidden here for privacy.</div>
+    <div class="error" id="resultsError">Something went wrong loading the results.</div>
+    <div class="results-scroll">
+      <table class="results-table" id="resultsTable">
+        <thead><tr id="resultsHeaderRow"></tr></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+    <button class="btn-primary" onclick="downloadResultsCSV()">Download as CSV (Excel)</button>
+    <button class="btn-secondary" onclick="showStep('modeStep')">Back</button>
+  </div>
+
+  <!-- STEP 1: FORM -->
+  <div class="card hidden" id="formStep">
+    <label for="parentName">Parent's Name</label>
+    <input type="text" id="parentName" placeholder="e.g. Jane Smith">
+
+    <label for="whatsapp">WhatsApp Number</label>
+    <input type="tel" id="whatsapp" placeholder="e.g. +65 9123 4567">
+
+    <label for="condoName">Condo Name</label>
+    <input type="text" id="condoName" placeholder="e.g. The Sail @ Marina Bay">
+
+    <label for="postCode">Post Code</label>
+    <input type="text" id="postCode" placeholder="e.g. 018956">
+
+    <label for="numKids">Number of Kids</label>
+    <input type="number" id="numKids" min="1" step="1" placeholder="e.g. 2">
+
+    <label for="grade">Grade for 2026/2027 School Year</label>
+    <select id="grade">
+      <option value="" disabled selected>Select grade</option>
+      <option>Nursery</option>
+      <option>Reception</option>
+      <option>Year 1</option>
+      <option>Year 2</option>
+      <option>Year 3</option>
+      <option>Year 4</option>
+      <option>Year 5</option>
+      <option>Year 6</option>
+      <option>Year 7</option>
+      <option>Year 8</option>
+      <option>Year 9</option>
+      <option>Year 10</option>
+      <option>Year 11</option>
+      <option>Year 12</option>
+      <option>Year 13</option>
+      <option>Other</option>
+    </select>
+
+    <label>Car Booking</label>
+    <div class="hint">For each day, you can select only one afternoon time slot (3:30 PM or 4:30 PM)</div>
+
+    <div class="day-group-label">All Day</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" id="allAM"><span>All Mornings (AM)</span></label>
+    </div>
+
+    <div class="day-group-label">Monday</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Monday" value="3:30 PM" onclick="handlePmClick(this)"><span>3:30 PM</span></label>
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Monday" value="4:30 PM" onclick="handlePmClick(this)"><span>4:30 PM</span></label>
+    </div>
+
+    <div class="day-group-label">Tuesday</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Tuesday" value="3:30 PM" onclick="handlePmClick(this)"><span>3:30 PM</span></label>
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Tuesday" value="4:30 PM" onclick="handlePmClick(this)"><span>4:30 PM</span></label>
+    </div>
+
+    <div class="day-group-label">Wednesday</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Wednesday" value="3:30 PM" onclick="handlePmClick(this)"><span>3:30 PM</span></label>
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Wednesday" value="4:30 PM" onclick="handlePmClick(this)"><span>4:30 PM</span></label>
+    </div>
+
+    <div class="day-group-label">Thursday</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Thursday" value="3:30 PM" onclick="handlePmClick(this)"><span>3:30 PM</span></label>
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Thursday" value="4:30 PM" onclick="handlePmClick(this)"><span>4:30 PM</span></label>
+    </div>
+
+    <div class="day-group-label">Friday</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Friday" value="3:30 PM" onclick="handlePmClick(this)"><span>3:30 PM</span></label>
+      <label class="checkbox-item"><input type="checkbox" class="pm-checkbox" data-day="Friday" value="4:30 PM" onclick="handlePmClick(this)"><span>4:30 PM</span></label>
+    </div>
+
+    <div class="error" id="formError">Please fill in all fields and select at least one time slot.</div>
+    <button class="btn-primary" onclick="goToReview()">Review My Answers</button>
+    <button class="btn-link-danger hidden" id="deleteEntryBtn" onclick="openDeleteConfirm()">Delete This Submission</button>
+  </div>
+
+  <!-- STEP 2: REVIEW -->
+  <div class="card hidden" id="reviewStep">
+    <h2 style="font-size:16px;margin-top:0;">Please Confirm Your Answers</h2>
+    <div class="hint" id="reviewFamilyIdNote"></div>
+    <div id="reviewContent"></div>
+    <div class="error" id="submitError">Something went wrong. Please try again.</div>
+    <button class="btn-primary" id="confirmBtn" onclick="submitForm()">Confirm &amp; Submit</button>
+    <button class="btn-secondary" onclick="backToForm()">Edit My Answers</button>
+  </div>
+
+  <!-- STEP 2b: DELETE CONFIRM -->
+  <div class="card hidden" id="deleteConfirmStep">
+    <h2 style="font-size:16px;margin-top:0;">Delete This Submission?</h2>
+    <div class="hint" id="deleteConfirmText"></div>
+    <div class="error" id="deleteError">Something went wrong. Please try again.</div>
+    <button class="btn-danger" id="deleteConfirmBtn" onclick="deleteSubmission()">Yes, Delete It</button>
+    <button class="btn-secondary" onclick="showStep('formStep')">Cancel</button>
+  </div>
+
+  <!-- STEP 3: SUCCESS -->
+  <div class="card hidden" id="successStep">
+    <div class="success-icon" id="successIcon">&#10003;</div>
+    <div class="center-text" id="successMessage">Thank you! Your submission is complete.</div>
+    <div class="hint center-text" id="familyIdLabel">Your Family ID</div>
+    <div class="family-id" id="familyIdDisplay"></div>
+    <div class="hint center-text" id="successHint">Please save this ID in case you need to update your submission later.</div>
+  </div>
+</div>
+
+<script>
+// Paste the Web App URL from your Google Apps Script deployment here.
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPF5X3Pl7vPKGThPeft8GpbD9ULZtBw2Te_OoR2VVaSP-diTWKPe1dWf1xqLLUY1Gz/exec";
+
+const fields = ["parentName", "whatsapp", "condoName", "postCode", "numKids", "grade"];
+const fieldLabels = {
+  parentName: "Parent's Name",
+  whatsapp: "WhatsApp Number",
+  condoName: "Condo Name",
+  postCode: "Post Code",
+  numKids: "Number of Kids",
+  grade: "Grade for 2026/2027"
+};
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const STEPS = ["modeStep", "lookupStep", "formStep", "reviewStep", "deleteConfirmStep", "successStep", "resultsStep"];
+
+const DAY_ABBR = { Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri" };
+const SLOT_COLUMNS = [
+  { label: "All AM", check: list => list.includes("All AM") }
+].concat(DAYS.flatMap(day => [
+  { label: `${DAY_ABBR[day]} PM330`, check: list => list.includes(`${day} 3:30 PM`) },
+  { label: `${DAY_ABBR[day]} PM430`, check: list => list.includes(`${day} 4:30 PM`) }
+]));
+
+const RESULTS_COLUMNS = ["Family ID", "Condo Name", "Post Code", "Number of Kids", "Grade"].concat(SLOT_COLUMNS.map(c => c.label));
+
+let lastResultsRows = [];
+
+let currentMode = "new"; // "new" or "update"
+let currentFamilyId = null;
+let verifiedWhatsapp = null; // the original WhatsApp number confirmed at lookup time
+
+function showStep(id) {
+  STEPS.forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
+  window.scrollTo(0, 0);
+}
+
+function resetForm() {
+  fields.forEach(id => document.getElementById(id).value = "");
+  document.getElementById("allAM").checked = false;
+  document.querySelectorAll(".pm-checkbox").forEach(cb => cb.checked = false);
+}
+
+function startNew() {
+  currentMode = "new";
+  currentFamilyId = null;
+  verifiedWhatsapp = null;
+  resetForm();
+  document.getElementById("deleteEntryBtn").classList.add("hidden");
+  showStep("formStep");
+}
+
+function startEdit() {
+  document.getElementById("lookupError").style.display = "none";
+  document.getElementById("lookupFamilyId").value = "";
+  document.getElementById("lookupWhatsapp").value = "";
+  showStep("lookupStep");
+}
+
+function lookupSubmission() {
+  const familyId = document.getElementById("lookupFamilyId").value.trim();
+  const whatsapp = document.getElementById("lookupWhatsapp").value.trim();
+  const errorEl = document.getElementById("lookupError");
+  const btn = document.getElementById("lookupBtn");
+
+  if (!familyId || !whatsapp) {
+    errorEl.textContent = "Please enter both your Family ID and WhatsApp number.";
+    errorEl.style.display = "block";
+    return;
+  }
+  errorEl.style.display = "none";
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Searching...';
+
+  const url = `${SCRIPT_URL}?mode=lookup&familyId=${encodeURIComponent(familyId)}&whatsapp=${encodeURIComponent(whatsapp)}`;
+
+  fetch(url)
+    .then(res => res.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.textContent = "Find My Submission";
+      if (data.result !== "success") {
+        errorEl.textContent = "We couldn't find a matching submission. Please check your Family ID and WhatsApp number.";
+        errorEl.style.display = "block";
+        return;
+      }
+      currentMode = "update";
+      currentFamilyId = data.data.familyId;
+      verifiedWhatsapp = data.data.whatsapp;
+      fillFormFromData(data.data);
+      document.getElementById("deleteEntryBtn").classList.remove("hidden");
+      showStep("formStep");
+    })
+    .catch(() => {
+      btn.disabled = false;
+      btn.textContent = "Find My Submission";
+      errorEl.textContent = "Something went wrong. Please try again.";
+      errorEl.style.display = "block";
+    });
+}
+
+function fillFormFromData(data) {
+  document.getElementById("parentName").value = data.parentName || "";
+  document.getElementById("whatsapp").value = data.whatsapp || "";
+  document.getElementById("condoName").value = data.condoName || "";
+  document.getElementById("postCode").value = data.postCode || "";
+  document.getElementById("numKids").value = data.numKids || "";
+  document.getElementById("grade").value = data.grade || "";
+
+  document.getElementById("allAM").checked = false;
+  document.querySelectorAll(".pm-checkbox").forEach(cb => cb.checked = false);
+
+  const slots = String(data.carDays || "").split(",").map(s => s.trim()).filter(Boolean);
+  slots.forEach(slot => {
+    if (slot === "All AM") {
+      document.getElementById("allAM").checked = true;
+      return;
+    }
+    DAYS.forEach(day => {
+      const timePart = slot.startsWith(day + " ") ? slot.slice(day.length + 1) : null;
+      if (timePart) {
+        const cb = document.querySelector(`.pm-checkbox[data-day="${day}"][value="${timePart}"]`);
+        if (cb) cb.checked = true;
+      }
+    });
+  });
+}
+
+function viewResults() {
+  document.getElementById("resultsError").style.display = "none";
+  document.getElementById("resultsHeaderRow").innerHTML = "";
+  document.getElementById("resultsBody").innerHTML = "";
+  showStep("resultsStep");
+  loadResults();
+}
+
+function loadResults() {
+  const url = `${SCRIPT_URL}?mode=results`;
+  fetch(url)
+    .then(res => res.json())
+    .then(data => {
+      if (data.result !== "success") throw new Error(data.message || "Failed to load results");
+      lastResultsRows = data.rows || [];
+      renderResultsTable(lastResultsRows);
+    })
+    .catch(() => {
+      document.getElementById("resultsError").style.display = "block";
+    });
+}
+
+function renderResultsTable(rows) {
+  const headerRow = document.getElementById("resultsHeaderRow");
+  headerRow.innerHTML = RESULTS_COLUMNS.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+
+  const body = document.getElementById("resultsBody");
+  body.innerHTML = rows.map(r => {
+    const list = String(r.carDays || "").split(",").map(s => s.trim()).filter(Boolean);
+    const slotCells = SLOT_COLUMNS.map(c => {
+      const val = c.check(list);
+      return `<td class="${val ? 'val-true' : 'val-false'}">${val ? "TRUE" : "FALSE"}</td>`;
+    }).join("");
+    return `<tr>
+      <td>${escapeHtml(r.familyId)}</td>
+      <td>${escapeHtml(r.condoName)}</td>
+      <td>${escapeHtml(r.postCode)}</td>
+      <td>${escapeHtml(String(r.numKids))}</td>
+      <td>${escapeHtml(r.grade)}</td>
+      ${slotCells}
+    </tr>`;
+  }).join("");
+}
+
+function csvEscape(val) {
+  const s = String(val ?? "");
+  if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+
+function downloadResultsCSV() {
+  if (lastResultsRows.length === 0) return;
+  const lines = [RESULTS_COLUMNS.map(csvEscape).join(",")];
+  lastResultsRows.forEach(r => {
+    const list = String(r.carDays || "").split(",").map(s => s.trim()).filter(Boolean);
+    const slotVals = SLOT_COLUMNS.map(c => c.check(list) ? "TRUE" : "FALSE");
+    const line = [r.familyId, r.condoName, r.postCode, r.numKids, r.grade, ...slotVals].map(csvEscape).join(",");
+    lines.push(line);
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "car_booking_results.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function openDeleteConfirm() {
+  document.getElementById("deleteError").style.display = "none";
+  document.getElementById("deleteConfirmText").textContent =
+    `Are you sure you want to permanently delete submission ${currentFamilyId}? This cannot be undone, and this Family ID will not be reused.`;
+  showStep("deleteConfirmStep");
+}
+
+function deleteSubmission() {
+  const btn = document.getElementById("deleteConfirmBtn");
+  const errorEl = document.getElementById("deleteError");
+  errorEl.style.display = "none";
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Deleting...';
+
+  const formBody = `mode=delete&familyId=${encodeURIComponent(currentFamilyId)}&verifyWhatsapp=${encodeURIComponent(verifiedWhatsapp || "")}`;
+
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: formBody
+  })
+    .then(res => res.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.textContent = "Yes, Delete It";
+      if (data.result !== "success") {
+        errorEl.textContent = data.message || "Something went wrong. Please try again.";
+        errorEl.style.display = "block";
+        return;
+      }
+      document.getElementById("successIcon").textContent = "✕";
+      document.getElementById("successMessage").textContent = "This submission has been deleted.";
+      document.getElementById("familyIdLabel").textContent = "Deleted Family ID";
+      document.getElementById("familyIdDisplay").textContent = data.familyId || currentFamilyId;
+      document.getElementById("successHint").textContent = "This ID will not be reused for future submissions.";
+      showStep("successStep");
+    })
+    .catch(() => {
+      btn.disabled = false;
+      btn.textContent = "Yes, Delete It";
+      errorEl.textContent = "Something went wrong. Please try again.";
+      errorEl.style.display = "block";
+    });
+}
+
+function handlePmClick(el) {
+  if (el.checked) {
+    document.querySelectorAll(`.pm-checkbox[data-day="${el.dataset.day}"]`).forEach(cb => {
+      if (cb !== el) cb.checked = false;
+    });
+  }
+}
+
+function isAllAM() {
+  return document.getElementById("allAM").checked;
+}
+
+function getDaySlot(day) {
+  const checked = document.querySelector(`.pm-checkbox[data-day="${day}"]:checked`);
+  return checked ? checked.value : null;
+}
+
+// Builds the flat list of chosen slots, e.g. ["All AM", "Monday 3:30 PM", ...], for submission.
+function getCarBookingList() {
+  const list = [];
+  if (isAllAM()) list.push("All AM");
+  DAYS.forEach(day => {
+    const slot = getDaySlot(day);
+    if (slot) list.push(`${day} ${slot}`);
+  });
+  return list;
+}
+
+function goToReview() {
+  const errorEl = document.getElementById("formError");
+  const values = {};
+  let valid = true;
+  fields.forEach(id => {
+    const val = document.getElementById(id).value.trim();
+    values[id] = val;
+    if (!val) valid = false;
+  });
+  const bookingList = getCarBookingList();
+  if (bookingList.length === 0) valid = false;
+
+  if (!valid) {
+    errorEl.style.display = "block";
+    return;
+  }
+  errorEl.style.display = "none";
+
+  let html = "";
+  fields.forEach(id => {
+    html += `<div class="review-row"><span class="review-label">${fieldLabels[id]}</span><span class="review-value">${escapeHtml(values[id])}</span></div>`;
+  });
+
+  const allAM = isAllAM();
+  let table = `<div class="booking-table-label">Car Booking</div>
+  <table class="booking-table">
+    <thead>
+      <tr><th>Day</th><th>AM</th><th>3:30 PM</th><th>4:30 PM</th></tr>
+    </thead>
+    <tbody>`;
+  DAYS.forEach(day => {
+    const slot = getDaySlot(day);
+    const mark = ok => ok ? '<span class="checkmark">&#10003;</span>' : '<span class="dash">&ndash;</span>';
+    table += `<tr><td>${day}</td><td>${mark(allAM)}</td><td>${mark(slot === "3:30 PM")}</td><td>${mark(slot === "4:30 PM")}</td></tr>`;
+  });
+  table += `</tbody></table>`;
+  html += table;
+
+  document.getElementById("reviewContent").innerHTML = html;
+  document.getElementById("reviewFamilyIdNote").textContent =
+    currentMode === "update" ? `Updating submission ${currentFamilyId}` : "";
+
+  showStep("reviewStep");
+}
+
+function backToForm() {
+  showStep("formStep");
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function submitForm() {
+  const btn = document.getElementById("confirmBtn");
+  const submitError = document.getElementById("submitError");
+  submitError.style.display = "none";
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+  const payload = {
+    mode: currentMode,
+    familyId: currentFamilyId || "",
+    verifyWhatsapp: verifiedWhatsapp || "",
+    parentName: document.getElementById("parentName").value.trim(),
+    whatsapp: document.getElementById("whatsapp").value.trim(),
+    condoName: document.getElementById("condoName").value.trim(),
+    postCode: document.getElementById("postCode").value.trim(),
+    numKids: document.getElementById("numKids").value.trim(),
+    grade: document.getElementById("grade").value.trim(),
+    carDays: getCarBookingList().join(", ")
+  };
+
+  const formBody = Object.keys(payload)
+    .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(payload[k]))
+    .join("&");
+
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: formBody
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.result !== "success") {
+        throw new Error(data.message || "Submission failed");
+      }
+      document.getElementById("successIcon").textContent = "✓";
+      document.getElementById("familyIdLabel").textContent = "Your Family ID";
+      document.getElementById("successMessage").textContent =
+        currentMode === "update" ? "Your submission has been updated." : "Thank you! Your submission is complete.";
+      document.getElementById("familyIdDisplay").textContent = data.familyId || "N/A";
+      document.getElementById("successHint").textContent = "Please save this ID in case you need to update your submission later.";
+      showStep("successStep");
+    })
+    .catch(() => {
+      submitError.style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "Confirm & Submit";
+    });
+}
+</script>
+</body>
+</html>
