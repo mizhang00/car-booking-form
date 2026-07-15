@@ -27,14 +27,21 @@ function jsonOutput(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+// Keeps only digits, so "+65 9123 4567", "65-9123-4567" and "6591234567" all match.
+function normalizePhone(s) {
+  return String(s).replace(/\D/g, "");
+}
+
 // Finds a row by Family ID and WhatsApp number (used to authenticate a lookup before editing).
 function findRowByFamilyIdAndWhatsapp(familyId, whatsapp) {
   const sheet = getSheet();
   const data = sheet.getDataRange().getValues();
+  const targetWhatsapp = normalizePhone(whatsapp);
   for (let i = 1; i < data.length; i++) {
     const row = data[i];
     if (String(row[COL.familyId - 1]).trim() === familyId.trim() &&
-        String(row[COL.whatsapp - 1]).trim() === whatsapp.trim()) {
+        targetWhatsapp !== "" &&
+        normalizePhone(row[COL.whatsapp - 1]) === targetWhatsapp) {
       return { rowIndex: i + 1, row: row };
     }
   }
